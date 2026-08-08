@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Fitness Privacy Analyzer</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            margin: 0;
+            padding: 40px 20px;
+            color: #222;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 35px;
+        }
+
+        .card {
+            background: white;
+            padding: 28px;
+            margin-bottom: 25px;
+            border-radius: 14px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 13px;
+            margin-top: 8px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            font-size: 16px;
+        }
+
+        textarea {
+            min-height: 250px;
+            resize: vertical;
+            font-family: Arial, sans-serif;
+        }
+
+        button {
+            padding: 13px 22px;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            background: #222;
+            color: white;
+            font-size: 15px;
+        }
+
+        button:hover {
+            opacity: 0.85;
+        }
+
+        .score-container {
+            text-align: center;
+        }
+
+        .score {
+            font-size: 60px;
+            font-weight: bold;
+        }
+
+        .risk-label {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .category {
+            padding: 20px 0;
+            border-top: 1px solid #eee;
+        }
+
+        .category-header {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .bar-background {
+            width: 100%;
+            height: 14px;
+            background: #e5e7eb;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+
+        .bar {
+            height: 100%;
+            background: #222;
+        }
+
+        .source-button {
+            display: inline-block;
+            margin-top: 8px;
+            padding: 8px 13px;
+            background: #eee;
+            color: #222;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+
+        .source-button:hover {
+            background: #ddd;
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .comparison-app {
+            border: 1px solid #ddd;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .comparison-score {
+            font-size: 42px;
+            font-weight: bold;
+        }
+
+        .comparison-category {
+            padding: 15px 0;
+            border-top: 1px solid #eee;
+        }
+
+        .chart-row {
+            margin-bottom: 25px;
+        }
+
+        .chart-title {
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .chart-label {
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+
+        .chart-background {
+            width: 100%;
+            height: 18px;
+            background: #e5e7eb;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+
+        .chart-bar {
+            height: 100%;
+            background: #222;
+            border-radius: 10px;
+        }
+
+        .chart-score {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .notice {
+            text-align: center;
+            padding: 20px;
+            background: #f4f6f8;
+            border-radius: 10px;
+        }
+
+        .ai-notice {
+            background: #f4f6f8;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            color: #555;
+        }
+
+        .winner {
+            font-weight: bold;
+        }
+
+        @media (max-width: 700px) {
+
+            .comparison-grid {
+                grid-template-columns: 1fr;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+<div class="container">
+
+
+    <h1>Fitness Privacy Analyzer</h1>
+
+    <p class="subtitle">
+        Analyze and compare the privacy risks of fitness applications.
+    </p>
+
+
+    <!-- DATABASE SEARCH -->
+
+    <div class="card">
+
+        <h2>Analyze One App</h2>
+
+        <form method="POST" action="/">
+
+            <input
+                type="text"
+                name="app_name"
+                placeholder="Example: Strava"
+                required
+            >
+
+            <button type="submit">
+                Analyze Privacy
+            </button>
+
+        </form>
+
+    </div>
+
+
+    <!-- POLICY ANALYZER -->
+
+    <div class="card">
+
+        <h2>Analyze a Privacy Policy</h2>
+
+        <p>
+            Paste the text of a fitness application's privacy
+            policy below to receive a preliminary automated
+            privacy-risk assessment.
+        </p>
+
+        <div class="ai-notice">
+
+            <strong>Current version:</strong>
+
+            This demonstration uses a local text analyzer.
+            It does not send your policy to an external AI service.
+            An AI-powered analysis can be connected later.
+
+        </div>
+
+
+        <form
+            method="POST"
+            action="/analyze-policy"
+        >
+
+            <textarea
+                name="policy_text"
+                placeholder="Paste privacy policy text here..."
+                required
+            ></textarea>
+
+
+            <button type="submit">
+                Analyze Privacy Policy
+            </button>
+
+        </form>
+
+    </div>
+
+
+    <!-- APP NOT FOUND -->
+
+    {% if app_not_found %}
+
+    <div class="card">
+
+        <div class="notice">
+
+            <h2>
+                {{ searched_app }}
+                is not currently in our database.
+            </h2>
+
+            <p>
+                You can paste the application's privacy policy
+                into the policy analyzer above.
+            </p>
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+
+    <!-- DATABASE RESULT -->
+
+    {% if app_name and risk_score is not none %}
+
+    <div class="card">
+
+        <div class="score-container">
+
+            <h2>{{ app_name }}</h2>
+
+            <div class="score">
+                {{ risk_score }}/10
+            </div>
+
+            <div class="risk-label">
+
+                {% if risk_score >= 7 %}
+
+                    High Privacy Risk
+
+                {% elif risk_score >= 4 %}
+
+                    Moderate Privacy Risk
+
+                {% else %}
+
+                    Lower Privacy Risk
+
+                {% endif %}
+
+            </div>
+
+            <p>
+                Overall Privacy Risk Score
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <div class="card">
+
+        <h2>Privacy Risk Breakdown</h2>
+
+        {% for category in categories %}
+
+        <div class="category">
+
+            <div class="category-header">
+
+                <h3>{{ category.name }}</h3>
+
+                <strong>
+                    {{ category.score }}/3
+                </strong>
+
+            </div>
+
+
+            <div class="bar-background">
+
+                <div
+                    class="bar"
+                    style="width: {{ (category.score / 3) * 100 }}%;"
+                ></div>
+
+            </div>
+
+
+            <p>
+                <strong>Evidence:</strong>
+                {{ category.evidence }}
+            </p>
+
+
+            <p>
+                <strong>Why this matters:</strong>
+                {{ category.reason }}
+            </p>
+
+
+            {% if category.source %}
+
+            <a
+                class="source-button"
+                href="{{ category.source }}"
+                target="_blank"
+            >
+                View Source
+            </a>
+
+            {% endif %}
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    {% endif %}
+
+
+    <!-- POLICY RESULT -->
+
+    {% if policy_result %}
+
+    <div class="card">
+
+        <div class="score-container">
+
+            <h2>
+                Privacy Policy Analysis
+            </h2>
+
+            <div class="score">
+                {{ policy_result.risk_score }}/10
+            </div>
+
+            <div class="risk-label">
+
+                {% if policy_result.risk_score >= 7 %}
+
+                    High Privacy Risk
+
+                {% elif policy_result.risk_score >= 4 %}
+
+                    Moderate Privacy Risk
+
+                {% else %}
+
+                    Lower Privacy Risk
+
+                {% endif %}
+
+            </div>
+
+            <p>
+                Preliminary Automated Assessment
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <div class="card">
+
+        <h2>
+            Policy Risk Breakdown
+        </h2>
+
+        {% for category in policy_result.categories %}
+
+        <div class="category">
+
+            <div class="category-header">
+
+                <h3>
+                    {{ category.name }}
+                </h3>
+
+                <strong>
+                    {{ category.score }}/3
+                </strong>
+
+            </div>
+
+
+            <div class="bar-background">
+
+                <div
+                    class="bar"
+                    style="width: {{ (category.score / 3) * 100 }}%;"
+                ></div>
+
+            </div>
+
+
+            <p>
+
+                <strong>
+                    Evidence:
+                </strong>
+
+                {{ category.evidence }}
+
+            </p>
+
+
+            <p>
+
+                <strong>
+                    Why this matters:
+                </strong>
+
+                {{ category.reason }}
+
+            </p>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    {% endif %}
+
+
+    <!-- COMPARISON -->
+
+    <div class="card">
+
+        <h2>Compare Two Apps</h2>
+
+        <form method="POST" action="/compare">
+
+            <label>First App</label>
+
+            <select name="app1" required>
+
+                <option value="">
+                    Select an app
+                </option>
+
+                <option value="strava">
+                    Strava
+                </option>
+
+                <option value="garmin">
+                    Garmin
+                </option>
+
+                <option value="nike run club">
+                    Nike Run Club
+                </option>
+
+            </select>
+
+
+            <label>Second App</label>
+
+            <select name="app2" required>
+
+                <option value="">
+                    Select an app
+                </option>
+
+                <option value="strava">
+                    Strava
+                </option>
+
+                <option value="garmin">
+                    Garmin
+                </option>
+
+                <option value="nike run club">
+                    Nike Run Club
+                </option>
+
+            </select>
+
+
+            <button type="submit">
+                Compare Privacy
+            </button>
+
+        </form>
+
+    </div>
+
+
+    <!-- COMPARISON RESULTS -->
+
+    {% if comparison %}
+
+    <div class="card">
+
+        <h2>Privacy Comparison</h2>
+
+        <div class="comparison-grid">
+
+            <div class="comparison-app">
+
+                <h2>
+                    {{ app1.name }}
+                </h2>
+
+                <div class="comparison-score">
+                    {{ app1.risk_score }}/10
+                </div>
+
+            </div>
+
+
+            <div class="comparison-app">
+
+                <h2>
+                    {{ app2.name }}
+                </h2>
+
+                <div class="comparison-score">
+                    {{ app2.risk_score }}/10
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="card">
+
+        <h2>
+            Risk Comparison by Category
+        </h2>
+
+        {% for i in range(app1.categories|length) %}
+
+        <div class="chart-row">
+
+            <div class="chart-title">
+                {{ app1.categories[i].name }}
+            </div>
+
+
+            <div class="chart-label">
+                {{ app1.name }}
+            </div>
+
+            <div class="chart-background">
+
+                <div
+                    class="chart-bar"
+                    style="width: {{ (app1.categories[i].score / 3) * 100 }}%;"
+                ></div>
+
+            </div>
+
+            <div class="chart-score">
+                {{ app1.categories[i].score }}/3
+            </div>
+
+
+            <div class="chart-label">
+                {{ app2.name }}
+            </div>
+
+            <div class="chart-background">
+
+                <div
+                    class="chart-bar"
+                    style="width: {{ (app2.categories[i].score / 3) * 100 }}%;"
+                ></div>
+
+            </div>
+
+            <div class="chart-score">
+                {{ app2.categories[i].score }}/3
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    <div class="card">
+
+        <h2>Category Comparison</h2>
+
+        {% for i in range(app1.categories|length) %}
+
+        <div class="comparison-category">
+
+            <h3>
+                {{ app1.categories[i].name }}
+            </h3>
+
+            <p>
+
+                <strong>
+                    {{ app1.name }}:
+                </strong>
+
+                {{ app1.categories[i].score }}/3
+
+                &nbsp;&nbsp;&nbsp;
+
+                <strong>
+                    {{ app2.name }}:
+                </strong>
+
+                {{ app2.categories[i].score }}/3
+
+            </p>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    <div class="card">
+
+        <h2>Overall Result</h2>
+
+        {% if app1.risk_score < app2.risk_score %}
+
+            <p class="winner">
+                {{ app1.name }}
+                has the lower overall privacy-risk score.
+            </p>
+
+        {% elif app2.risk_score < app1.risk_score %}
+
+            <p class="winner">
+                {{ app2.name }}
+                has the lower overall privacy-risk score.
+            </p>
+
+        {% else %}
+
+            <p class="winner">
+                Both applications received the same
+                overall privacy-risk score.
+            </p>
+
+        {% endif %}
+
+    </div>
+
+    {% endif %}
+
+
+    <!-- METHODOLOGY -->
+
+    <div class="card">
+
+        <h2>
+            How We Score Privacy Risk
+        </h2>
+
+        <p>
+            Each application is evaluated across six
+            privacy categories:
+        </p>
+
+        <ul>
+
+            <li>Location Data</li>
+            <li>Activity Data</li>
+            <li>Personal Data</li>
+            <li>Third-Party Sharing</li>
+            <li>Data Retention</li>
+            <li>User Control</li>
+
+        </ul>
+
+        <p>
+            Each category receives a score from 0–3.
+            The six scores are combined and converted
+            into a final score out of 10.
+        </p>
+
+    </div>
+
+
+    <!-- DISCLAIMER -->
+
+    <div class="card">
+
+        <h2>
+            Important Limitation
+        </h2>
+
+        <p style="color:#666; line-height:1.6;">
+
+            This tool provides a preliminary privacy-risk
+            assessment and is not a professional security audit.
+            Scores are based on publicly available information
+            and this project's scoring methodology. Privacy
+            policies and application practices may change
+            over time.
+
+        </p>
+
+    </div>
+
+
+</div>
+
+</body>
+
+</html>
