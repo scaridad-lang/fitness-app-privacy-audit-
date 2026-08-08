@@ -1,4 +1,4 @@
-Fitness Privacy Analyzer
+#Fitness Privacy Analyzer
 
 An educational cybersecurity and privacy-analysis tool designed to help users understand potential privacy risks associated with fitness and sports-tracking applications.
 
